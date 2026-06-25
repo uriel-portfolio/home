@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfólio · Análise de Dados & Power BI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0A0A0F;
+    --surface:   #12121A;
+    --card:      #16161F;
+    --border:    #242430;
+    --white:     #F0F0F5;
+    --muted:     #7070A0;
+    --accent:    #4361EE;
+    --accent2:   #7B2FBE;
+    --accent-glow: rgba(67,97,238,0.25);
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body:    'Inter', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── GRADIENT BLOB BG ── */
+  .bg-blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.15;
+  }
+  .bg-blob-1 {
+    width: 600px; height: 600px;
+    background: var(--accent);
+    top: -200px; right: -100px;
+  }
+  .bg-blob-2 {
+    width: 500px; height: 500px;
+    background: var(--accent2);
+    bottom: -150px; left: -100px;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 0;
+    background: rgba(10,10,15,0.6);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: padding 0.3s;
+  }
+  nav .nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 80px;
+  }
+  .hero-content { max-width: 760px; }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--accent);
+    display: block;
+  }
+
+  .hero-name {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    color: var(--white);
+  }
+  .hero-name .highlight {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-tagline {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--muted);
+    max-width: 520px;
+    margin-bottom: 48px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .meta-value {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.02em;
+  }
+  .meta-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* scrolling indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-hint svg { opacity: 0.5; }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ── ABOUT ── */
+  .section { padding: 100px 0; }
+  .section-label {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 60px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .about-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+  .about-text {
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 0.95rem;
+    margin-bottom: 16px;
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .skill-tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: var(--white);
+    background: var(--card);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .skill-tag:hover {
+    border-color: rgba(67,97,238,0.4);
+    background: rgba(67,97,238,0.06);
+  }
+  .skill-tag .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* ── PROJECTS ── */
+  .projects-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* ── PROJECT GRID ── */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+  }
+
+  /* ── PROJECT CARD ── */
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    group: true;
+  }
+  .project-card::before {
+    /* animated border gradient — the signature element */
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2), transparent, transparent);
+    background-size: 300% 300%;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s ease, background-position 0.8s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .project-card:hover::before {
+    opacity: 1;
+    background-position: 100% 100%;
+    animation: borderSpin 3s linear infinite;
+  }
+  @keyframes borderSpin {
+    0% { background-position: 0% 0%; }
+    50% { background-position: 100% 100%; }
+    100% { background-position: 0% 0%; }
+  }
+
+  .project-card:hover {
+    transform: translateY(-4px);
+    border-color: transparent;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(67,97,238,0.2);
+  }
+
+  /* thumbnail area — mini chart preview */
+  .card-thumb {
+    height: 180px;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-thumb-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.15;
+  }
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 80px;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+  }
+  .bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(to top, var(--accent), var(--accent2));
+    opacity: 0.7;
+    transition: opacity 0.3s, height 0.3s;
+  }
+  .project-card:hover .bar { opacity: 1; }
+
+  .card-badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: rgba(67,97,238,0.15);
+    border: 1px solid rgba(67,97,238,0.3);
+    color: #9BB3FF;
+    font-size: 0.68rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .card-body { padding: 24px; }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .card-desc {
+    font-size: 0.83rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 0.68rem;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.06);
+    color: var(--muted);
+    font-family: var(--font-display);
+    letter-spacing: 0.04em;
+  }
+  .card-cta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: gap 0.2s;
+  }
+  .project-card:hover .card-cta { gap: 10px; }
+
+  /* ── ADD PROJECT CARD ── */
+  .card-add {
+    border: 1px dashed var(--border);
+    background: transparent;
+    border-radius: 16px;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.3s, background 0.3s;
+    color: var(--muted);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+  }
+  .card-add:hover {
+    border-color: var(--accent);
+    background: rgba(67,97,238,0.04);
+    color: var(--accent);
+  }
+  .card-add-icon {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 300;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,5,10,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: min(95vw, 1200px);
+    height: 90vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transform: scale(0.96) translateY(16px);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 40px 120px rgba(0,0,0,0.7);
+  }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .modal-subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  .modal-controls { display: flex; gap: 8px; align-items: center; }
+  .modal-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: color 0.2s, border-color 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .modal-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.2); }
+  .modal-close {
+    background: rgba(255,60,60,0.1);
+    border: 1px solid rgba(255,60,60,0.2);
+    color: #FF6B6B;
+    border-radius: 8px;
+    width: 34px; height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,60,60,0.2); }
+
+  .modal-body {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    background: #000;
+    min-height: 0;
+  }
+  .modal-body iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+  .modal-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: var(--card);
+    color: var(--muted);
+    font-size: 0.85rem;
+    transition: opacity 0.3s;
+  }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── CONTACT / FOOTER ── */
+  .contact-section {
+    padding: 80px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  .contact-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+  .contact-sub {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 40px;
+  }
+  .contact-links {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .contact-link.primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .contact-link.primary:hover {
+    background: #5571f2;
+    box-shadow: 0 8px 24px rgba(67,97,238,0.35);
+    transform: translateY(-2px);
+  }
+  .contact-link.secondary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--white);
+  }
+  .contact-link.secondary:hover {
+    border-color: rgba(255,255,255,0.2);
+    transform: translateY(-2px);
+  }
+
+  footer {
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  /* ── DIVIDER LINE ── */
+  .section-divider {
+    border: none;
+    height: 1px;
+    background: var(--border);
+    margin: 0;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero-meta { gap: 24px; }
+    .nav-links { display: none; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .container { padding: 0 20px; }
+  }
+
+  /* ── ANIMATIONS ── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background decorations -->
+<div class="bg-blob bg-blob-1"></div>
+<div class="bg-blob bg-blob-2"></div>
+
+<!-- ── NAVIGATION ── -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">Uriel<span>.</span>Almeida</a>
+    <ul class="nav-links">
+      <li><a href="#sobre">Sobre</a></li>
+      <li><a href="#projetos">Projetos</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="inicio">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-eyebrow">Analista de Dados & Business Intelligence</div>
+
+      <h1 class="hero-name">
+        Uriel<br>
+        <span class="highlight">Almeida</span>
+      </h1>
+
+      <p class="hero-tagline">
+        Transformo dados complexos em dashboards claros e decisões estratégicas.
+        Especialista em Power BI, modelagem de dados e visualização analítica.
+      </p>
+
+      <div class="hero-meta">
+        <!-- ✏️ EDITE: altere os números conforme sua experiência -->
+        <div class="meta-item">
+          <span class="meta-value">5+</span>
+          <span class="meta-label">Anos de exp.</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-value">8</span>
+          <span class="meta-label">Projetos</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-value">Power BI</span>
+          <span class="meta-label">Ferramenta principal</span>
+        </div>
+      </div>
+    </div>
+
+ 
+</section>-->
+
+<!-- ── ABOUT ── -->
+<section class="section" id="sobre">
+  <div class="container">
+    <div class="about-grid fade-up">
+      <div>
+        <div class="section-label">Sobre mim</div>
+        <h2 class="about-title">Dados que contam<br>histórias reais</h2>
+        <!-- ✏️ EDITE: substitua pelo seu texto -->
+        <p class="about-text">
+          Sou analista de dados com foco em Business Intelligence e visualização. 
+          Tenho experiência em transformar bases de dados brutas em painéis interativos 
+          que apoiam a tomada de decisão executiva.
+        </p>
+        <p class="about-text">
+          Meu trabalho une rigor analítico com clareza visual — cada dashboard que construo 
+          tem um propósito claro: eliminar ruído e revelar o que realmente importa para o negócio.
+        </p>
+      </div>
+      <div>
+        <div class="section-label">Habilidades</div>
+        <div class="skills-grid">
+          <!-- ✏️ EDITE: adicione ou remova habilidades -->
+          <div class="skill-tag"><span class="dot"></span>Power BI</div>
+          <div class="skill-tag"><span class="dot"></span>DAX</div>
+          <div class="skill-tag"><span class="dot"></span>Power Query</div>
+          <div class="skill-tag"><span class="dot"></span>SQL</div>
+          <div class="skill-tag"><span class="dot"></span>Excel Avançado</div>
+          <div class="skill-tag"><span class="dot"></span>Python</div>
+          <div class="skill-tag"><span class="dot"></span>Modelagem de Dados</div>
+          <div class="skill-tag"><span class="dot"></span>ETL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ── PROJECTS ── -->
+<section class="section" id="projetos">
+  <div class="container">
+    <div class="projects-header fade-up">
+      <div>
+        <div class="section-label">Portfólio</div>
+        <h2 class="section-title">Projetos em destaque</h2>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         ✏️ ÁREA EDITÁVEL: Projetos de Power BI
+         Para adicionar um projeto:
+         1. Copie um bloco <div class="project-card ..."> completo
+         2. Altere: data-title, data-desc, data-url (iframe src do Power BI),
+            data-tags, .card-title, .card-desc e os heights das .bar
+         3. O data-url deve ser APENAS a URL do src do iframe, sem aspas extras
+         ══════════════════════════════════════════════════════════ -->
+
+    <div class="projects-grid" id="projectsGrid">
+
+      <!-- PROJETO 1 -->
+      <div class="project-card fade-up"
+        data-title="Modelo Currículo BI"
+        data-desc="Dashboard exemplo integrado ao portfólio. Visualize KPIs, tendências e análises interativas diretamente aqui."
+        data-url="https://app.powerbi.com/view?r=eyJrIjoiZmFjMDcwYTktMDZlMC00MGYyLTllMjgtNmMyZWU5MWFjZmJiIiwidCI6ImEyNWJjMjNkLTg4MGItNDNiMC1hMjlmLWRkNjcxZWRjYzk1ZSJ9"
+        data-tags="Power BI,DAX,Relatório"
+        onclick="openProject(this)">
+        <div class="card-thumb">
+          <div class="card-thumb-bg" style="background: linear-gradient(135deg, #4361EE22, #7B2FBE22);"></div>
+          <div class="chart-bars">
+            <!-- ✏️ Altere os height% para representar visualmente cada projeto -->
+            <div class="bar" style="height:45%"></div>
+            <div class="bar" style="height:70%"></div>
+            <div class="bar" style="height:55%"></div>
+            <div class="bar" style="height:90%"></div>
+            <div class="bar" style="height:65%"></div>
+            <div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:40%"></div>
+            <div class="bar" style="height:75%"></div>
+          </div>
+          <div class="card-badge">Power BI</div>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">Modelo Currículo BI</h3>
+          <p class="card-desc">Dashboard exemplo integrado ao portfólio com KPIs e análises interativas.</p>
+          <div class="card-footer">
+            <div class="card-tags">
+              <span class="tag">Power BI</span>
+              <span class="tag">DAX</span>
+            </div>
+            <span class="card-cta">Ver dashboard →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJETO 2 (exemplo — substitua pelo seu) -->
+      <div class="project-card fade-up"
+        data-title="Projeto Alura curso de construção de dashboard"
+        data-desc="Painel completo de performance comercial com métricas de sell-in, sell-out, ticket médio e tendências por região."
+        data-url="https://app.powerbi.com/view?r=eyJrIjoiOGZiZTYyOTYtOWViYy00ZTYxLWE3ZjctNGVkODcyNzhkNGE5IiwidCI6ImEyNWJjMjNkLTg4MGItNDNiMC1hMjlmLWRkNjcxZWRjYzk1ZSJ9"
+        data-tags="Vendas,KPI,Regional"
+        onclick="openProject(this)">
+        <div class="card-thumb">
+          <div class="card-thumb-bg" style="background: linear-gradient(135deg, #7B2FBE22, #4361EE22);"></div>
+          <div class="chart-bars">
+            <div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:60%"></div>
+            <div class="bar" style="height:95%"></div>
+            <div class="bar" style="height:50%"></div>
+            <div class="bar" style="height:75%"></div>
+            <div class="bar" style="height:88%"></div>
+            <div class="bar" style="height:65%"></div>
+            <div class="bar" style="height:72%"></div>
+          </div>
+          <div class="card-badge">Vendas</div>
+        </div>
+        <div class="card-body">
+          <!-- ✏️ Edite o título e descrição -->
+          <h3 class="card-title">Projeto Alura curso de construção de dashboard</h3>
+          <p class="card-desc">Performance comercial com sell-in, sell-out, ticket médio e tendências regionais.</p>
+          <div class="card-footer">
+            <div class="card-tags">
+              <span class="tag">Vendas</span>
+              <span class="tag">KPI</span>
+            </div>
+            <span class="card-cta">Ver dashboard →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJETO 3 (exemplo) -->
+      <div class="project-card fade-up"
+        data-title="Case desenvolvido para vaga de analista de dados empresa Alura"
+        data-desc="Case com objetivo de analisar conhecimentos em banco de dados SQL e data visualization."
+        data-url="https://app.powerbi.com/view?r=eyJrIjoiODBkMDhiMzYtMDhjNy00NmY0LThmNzEtZTc2ODE5YmU2NjcwIiwidCI6ImEyNWJjMjNkLTg4MGItNDNiMC1hMjlmLWRkNjcxZWRjYzk1ZSJ9"
+        data-tags="RH,People,Analytics"
+        onclick="openProject(this)">
+        <div class="card-thumb">
+          <div class="card-thumb-bg" style="background: linear-gradient(135deg, #4361EE22, #00C2FF22);"></div>
+          <div class="chart-bars">
+            <div class="bar" style="height:55%"></div>
+            <div class="bar" style="height:40%"></div>
+            <div class="bar" style="height:70%"></div>
+            <div class="bar" style="height:85%"></div>
+            <div class="bar" style="height:60%"></div>
+            <div class="bar" style="height:45%"></div>
+            <div class="bar" style="height:90%"></div>
+            <div class="bar" style="height:68%"></div>
+          </div>
+          <div class="card-badge">Case</div>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">Case de Vaga real: Alura</h3>
+          <p class="card-desc">Case com objetivo de analisar conhecimentos em banco de dados SQL e data visualization.</p>
+          <div class="card-footer">
+            <div class="card-tags">
+              <span class="tag">SQL</span>
+              <span class="tag">Dataviz</span>
+            </div>
+            <span class="card-cta">Ver dashboard →</span>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- PROJETO 4 -->
+      <div class="project-card fade-up"
+        data-title="Case vaga real: Agência independente com a conta da LG"
+        data-desc="Desafio Proposto: O case é composto por três etapas. Na primeira, você deverá criar duas medidas DAX: uma que calcule a moda de preço, ou seja, o valor que mais se repete na base, e outra que traga o percentual de representatividade dessa moda em relação ao total de registros — por exemplo, se o preço R$ 100,00 aparecer 30 vezes em uma base de 100 amostras, ele representa 30% do total. Na segunda etapa, você deverá construir uma tabela calendário, relacioná-la à base de dados e criar um gráfico que demonstre a evolução semanal do preço ao longo do tempo. Por fim, na terceira etapa, como a área de Marketing é uma das solicitantes e tem um perfil bastante visual, o relatório deve ser desenvolvido com atenção especial ao design, garantindo uma apresentação clara, moderna e visualmente atrativa."
+        data-url="https://app.powerbi.com/view?r=eyJrIjoiNmU3YzYxZDAtY2QzZC00ZjMxLWI0OTUtMzVjMDRiNzk1ZmE2IiwidCI6ImEyNWJjMjNkLTg4MGItNDNiMC1hMjlmLWRkNjcxZWRjYzk1ZSJ9"
+        data-tags="Power BI,DAX,Relatório"
+        onclick="openProject(this)">
+        <div class="card-thumb">
+          <div class="card-thumb-bg" style="background: linear-gradient(135deg, #4361EE22, #7B2FBE22);"></div>
+          <div class="chart-bars">
+            <!-- ✏️ Altere os height% para representar visualmente cada projeto -->
+            <div class="bar" style="height:45%"></div>
+            <div class="bar" style="height:70%"></div>
+            <div class="bar" style="height:55%"></div>
+            <div class="bar" style="height:90%"></div>
+            <div class="bar" style="height:65%"></div>
+            <div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:40%"></div>
+            <div class="bar" style="height:75%"></div>
+          </div>
+          <div class="card-badge">Case</div>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">Case vaga real: Agência independente com a conta da LG</h3>
+          <p class="card-desc">Dashboard desenvolvido através de base enviada pelos recrutadores.</p>
+          <div class="card-footer">
+            <div class="card-tags">
+              <span class="tag">Mercado</span>
+              <span class="tag">Power BI</span>
+            </div>
+            <span class="card-cta">Ver dashboard →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJETO 5 (exemplo — substitua pelo seu) -->
+      <div class="project-card fade-up"
+        data-title="Case de vaga real : Hyperativa"
+        data-desc="Desafio Proposto: A empresa XPTO atua no segmento de alimentos e precisa acompanhar seus resultados de vendas por meio da base de dados disponibilizada. O desafio consiste em desenvolver um dashboard no Power BI que contemple uma visão geral de vendas com os indicadores de faturamento, quantidade de vendas e ticket médio, além de um gráfico com a evolução de vendas por trimestre e ano, exibindo faturamento e quantidade de vendas. O dashboard deve incluir também um gráfico de ticket médio por produto, uma tabela com a visão geral de vendas por gerente, supervisor e vendedor, e filtros de ano, mês e produto."
+        data-url="https://app.powerbi.com/view?r=eyJrIjoiMzkwNGMxNjAtOWQ2OS00NWM2LWI3ZTctNWFhMjJhYjk5MjQ5IiwidCI6ImEyNWJjMjNkLTg4MGItNDNiMC1hMjlmLWRkNjcxZWRjYzk1ZSJ9"
+        data-tags="Vendas,KPI,Regional"
+        onclick="openProject(this)">
+        <div class="card-thumb">
+          <div class="card-thumb-bg" style="background: linear-gradient(135deg, #7B2FBE22, #4361EE22);"></div>
+          <div class="chart-bars">
+            <div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:60%"></div>
+            <div class="bar" style="height:95%"></div>
+            <div class="bar" style="height:50%"></div>
+            <div class="bar" style="height:75%"></div>
+            <div class="bar" style="height:88%"></div>
+            <div class="bar" style="height:65%"></div>
+            <div class="bar" style="height:72%"></div>
+          </div>
+          <div class="card-badge">Case</div>
+        </div>
+        <div class="card-body">
+          <!-- ✏️ Edite o título e descrição -->
+          <h3 class="card-title">Case de vaga real : Hyperativa</h3>
+          <p class="card-desc">Dashboard financeiro para tomada de decisão.</p>
+          <div class="card-footer">
+            <div class="card-tags">
+              <span class="tag">Financeiro</span>
+              <span class="tag">Vendas</span>
+            </div>
+            <span class="card-cta">Ver dashboard →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJETO 6 (exemplo) -->
+      <div class="project-card fade-up"
+        data-title="Relatório de Trademarketing real desenvolvido para o cliente Vibe Energy drink em 2023."
+        data-desc="Relatório de entrega real baseado nas demandas indicadas pelo cliente através de consultoria."
+        data-url="https://app.powerbi.com/view?r=eyJrIjoiNDY2M2JhYmYtNmI3ZC00MzU0LWI0YjQtMzliMzUxZGVmN2ZlIiwidCI6ImEyNWJjMjNkLTg4MGItNDNiMC1hMjlmLWRkNjcxZWRjYzk1ZSJ9"
+        data-tags="RH,People,Analytics"
+        onclick="openProject(this)">
+        <div class="card-thumb">
+          <div class="card-thumb-bg" style="background: linear-gradient(135deg, #4361EE22, #00C2FF22);"></div>
+          <div class="chart-bars">
+            <div class="bar" style="height:55%"></div>
+            <div class="bar" style="height:40%"></div>
+            <div class="bar" style="height:70%"></div>
+            <div class="bar" style="height:85%"></div>
+            <div class="bar" style="height:60%"></div>
+            <div class="bar" style="height:45%"></div>
+            <div class="bar" style="height:90%"></div>
+            <div class="bar" style="height:68%"></div>
+          </div>
+          <div class="card-badge">Trademarketing</div>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">Relatório de Trademarketing desenvolvido para o cliente Vibe Energy drink em 2023.</h3>
+          <p class="card-desc">Indicadores de acompanhamento de ações no ponto de venda e ruptura de produtos.</p>
+          <div class="card-footer">
+            <div class="card-tags">
+              <span class="tag">Trademarketing</span>
+              <span class="tag">PDV</span>
+            </div>
+            <span class="card-cta">Ver dashboard →</span>
+          </div>
+        </div>
+      </div>
+
+    <!-- PROJETO 7 (exemplo) -->
+      <div class="project-card fade-up"
+        data-title="Relatório de acompanhamento desenvolvido para o cliente Grupo Junco."
+        data-desc="Relatório de entrega real baseado nas demandas indicadas pelo cliente através de consultoria."
+        data-url="https://app.powerbi.com/view?r=eyJrIjoiNDYxZTRhZGItMjA5My00YTY4LTkyNGYtMjM2Y2JiNzEyYTZkIiwidCI6ImEyNWJjMjNkLTg4MGItNDNiMC1hMjlmLWRkNjcxZWRjYzk1ZSJ9"
+        data-tags="Trademarketing,People,Analytics"
+        onclick="openProject(this)">
+        <div class="card-thumb">
+          <div class="card-thumb-bg" style="background: linear-gradient(135deg, #4361EE22, #00C2FF22);"></div>
+          <div class="chart-bars">
+            <div class="bar" style="height:55%"></div>
+            <div class="bar" style="height:40%"></div>
+            <div class="bar" style="height:70%"></div>
+            <div class="bar" style="height:85%"></div>
+            <div class="bar" style="height:60%"></div>
+            <div class="bar" style="height:45%"></div>
+            <div class="bar" style="height:90%"></div>
+            <div class="bar" style="height:68%"></div>
+          </div>
+          <div class="card-badge">Trademarketing</div>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">Relatório de acompanhamento desenvolvido para o cliente Grupo Junco.</h3>
+          <p class="card-desc">Dashboard de gestão de pessoas com indicadores de turnover, headcount, absenteísmo e performance para acompanhamento de promotores de venda grupo junco.</p>
+          <div class="card-footer">
+            <div class="card-tags">
+              <span class="tag">Trademarketing</span>
+              <span class="tag">People</span>
+		<span class="tag">Analytics</span>
+            </div>
+            <span class="card-cta">Ver dashboard →</span>
+          </div>
+        </div>
+      </div>
+
+
+    <div class="projects-grid" id="projectsGrid">
+
+    <!-- ══════════════════════════════════════════════════════ fim dos projetos -->
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section class="contact-section" id="contato">
+  <div class="container">
+    <h2 class="contact-title fade-up">Vamos conversar?</h2>
+    <p class="contact-sub fade-up">Aberto a oportunidades e projetos de dados.</p>
+    <div class="contact-links fade-up">
+      <!-- ✏️ EDITE: substitua pelos seus links reais -->
+      <a href="mailto:uriel.almeida8@exemplo.com" class="contact-link primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        E-mail
+      </a>
+      <a href="https://linkedin.com/in/urielalmeida" target="_blank" rel="noopener" class="contact-link secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+      <a href="https://github.com/uriel-portfolio" target="_blank" rel="noopener" class="contact-link secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <!-- ✏️ EDITE: substitua pelo seu nome -->
+    <p>© 2026 Uriel Almeida · Informação é o que importa.</p>
+  </div>
+</footer>
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeOnOverlay(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalTitle">Dashboard</div>
+        <div class="modal-subtitle" id="modalDesc"></div>
+      </div>
+      <div class="modal-controls">
+        <a id="modalExtLink" href="#" target="_blank" rel="noopener" class="modal-btn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Abrir original
+        </a>
+        <button class="modal-close" onclick="closeModal()" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <div class="modal-loading" id="modalLoading">
+        <div class="spinner"></div>
+        <span>Carregando dashboard…</span>
+      </div>
+      <iframe id="modalIframe" title="Dashboard Power BI" allowfullscreen
+        onload="document.getElementById('modalLoading').style.opacity='0';setTimeout(()=>document.getElementById('modalLoading').style.display='none',300)">
+      </iframe>
+    </div>
+  </div>
+</div>
+
+<!-- ── SCRIPTS ── -->
+<script>
+  /* ── Modal ── */
+  function openProject(card) {
+    const title   = card.dataset.title  || 'Dashboard';
+    const desc    = card.dataset.desc   || '';
+    const url     = card.dataset.url    || '';
+
+    if (!url || url.startsWith('COLE_')) {
+      alert('⚠️ URL do dashboard não configurada.\n\nEdite o atributo data-url deste card no HTML e cole a URL do seu iframe do Power BI.');
+      return;
+    }
+
+    document.getElementById('modalTitle').textContent   = title;
+    document.getElementById('modalDesc').textContent    = desc;
+    document.getElementById('modalExtLink').href        = url;
+
+    const loading = document.getElementById('modalLoading');
+    loading.style.display = 'flex';
+    loading.style.opacity = '1';
+
+    const iframe = document.getElementById('modalIframe');
+    iframe.src = url;
+
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+    setTimeout(() => {
+      document.getElementById('modalIframe').src = '';
+    }, 350);
+  }
+
+  function closeOnOverlay(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  /* ── Scroll animations ── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(el => { if (el.isIntersecting) el.target.classList.add('visible'); });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
